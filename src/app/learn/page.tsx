@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Sidebar } from "@/components/layout/Sidebar";
-import { SectionPlaceholder } from "@/components/layout/SectionPlaceholder";
+import { LearnEarnSection } from "@/components/sections/MoreSections";
 
 export const metadata: Metadata = { title: "Learn & Earn" };
 
@@ -9,10 +9,7 @@ export default function LearnPage() {
     <div className="min-h-screen flex flex-col lg:flex-row bg-white">
       <Sidebar />
       <main className="flex-1 min-w-0">
-        <SectionPlaceholder
-          title="Learn & Earn"
-          description="Creator playbooks, monetization guides, and platform tips."
-        />
+        <LearnEarnSection />
       </main>
     </div>
   );

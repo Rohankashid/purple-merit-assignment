@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Sidebar } from "@/components/layout/Sidebar";
-import { SectionPlaceholder } from "@/components/layout/SectionPlaceholder";
+import { HomeOverview } from "@/components/sections/OverviewSections";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -9,11 +9,7 @@ export default function HomeDashboardPage() {
     <div className="min-h-screen flex flex-col lg:flex-row bg-white">
       <Sidebar />
       <main className="flex-1 min-w-0">
-        <SectionPlaceholder
-          title="Good afternoon, Aanya"
-          description="Here's what's happening with your page today. (Wireframe screen in Figma C51)"
-          badgeText="Figma wireframe"
-        />
+        <HomeOverview />
       </main>
     </div>
   );
