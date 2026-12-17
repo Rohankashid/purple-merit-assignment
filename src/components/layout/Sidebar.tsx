@@ -36,30 +36,71 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
   {
     title: "OVERVIEW",
     items: [
-      { label: "Home", href: "/bookings", icon: Home },
+      {
+        label: "Home",
+        href: "/home",
+        icon: Home,
+        activeMatch: (p) => p === "/home",
+      },
       {
         label: "Bookings",
         href: "/bookings",
         icon: Calendar,
         activeMatch: (p) => p.startsWith("/bookings"),
       },
-      { label: "Messages", href: "/bookings", icon: MessageSquare },
-      { label: "Analytics", href: "/bookings", icon: BarChart2 },
+      {
+        label: "Messages",
+        href: "/messages",
+        icon: MessageSquare,
+        activeMatch: (p) => p === "/messages",
+      },
+      {
+        label: "Analytics",
+        href: "/analytics",
+        icon: BarChart2,
+        activeMatch: (p) => p === "/analytics",
+      },
     ],
   },
   {
     title: "MAIN",
     items: [
-      { label: "Brands & Work", href: "/bookings", icon: Gem, badge: 3 },
-      { label: "DM Automation", href: "/bookings", icon: Zap },
-      { label: "Scheduling Posts", href: "/bookings", icon: Send },
+      {
+        label: "Brands & Work",
+        href: "/brands",
+        icon: Gem,
+        badge: 3,
+        activeMatch: (p) => p === "/brands",
+      },
+      {
+        label: "DM Automation",
+        href: "/dm-automation",
+        icon: Zap,
+        activeMatch: (p) => p === "/dm-automation",
+      },
+      {
+        label: "Scheduling Posts",
+        href: "/scheduling",
+        icon: Send,
+        activeMatch: (p) => p === "/scheduling",
+      },
     ],
   },
   {
     title: "MORE",
     items: [
-      { label: "Wallet & Earnings", href: "/bookings", icon: Wallet },
-      { label: "Learn & Earn", href: "/bookings", icon: BookOpen },
+      {
+        label: "Wallet & Earnings",
+        href: "/wallet",
+        icon: Wallet,
+        activeMatch: (p) => p === "/wallet",
+      },
+      {
+        label: "Learn & Earn",
+        href: "/learn",
+        icon: BookOpen,
+        activeMatch: (p) => p === "/learn",
+      },
     ],
   },
 ];
