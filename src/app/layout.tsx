@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Figtree, Geist, Geist_Mono, Urbanist } from "next/font/google";
+import { AppStateProvider } from "@/lib/app-state";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -80,7 +81,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${figtree.variable} ${dmSans.variable} ${urbanist.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-white text-gray-900 flex flex-col selection:bg-gray-900 selection:text-white">
-        {children}
+        <AppStateProvider>{children}</AppStateProvider>
       </body>
     </html>
   );
