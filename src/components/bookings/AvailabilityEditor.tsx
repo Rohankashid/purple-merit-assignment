@@ -137,6 +137,14 @@ export function AvailabilityEditor() {
   const [bookUpTo, setBookUpTo] = useState("30 days ahead");
 
   // Dirty & save state
+  const [activeTab, setActiveTab] = useState<"Availability" | "Pricing">(
+    "Availability"
+  );
+  const [pendingTab, setPendingTab] = useState<"Availability" | "Pricing" | null>(
+    null
+  );
+  const [videoPrice, setVideoPrice] = useState("1500");
+  const [voicePrice, setVoicePrice] = useState("800");
   const [isDirty, setIsDirty] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [showUnsavedModal, setShowUnsavedModal] = useState(false);
@@ -266,9 +274,20 @@ export function AvailabilityEditor() {
 
   const handleBackToBookings = () => {
     if (isDirty) {
+      setPendingTab(null);
       setShowUnsavedModal(true);
     } else {
       router.push("/bookings");
+    }
+  };
+
+  const handleSwitchTab = (tab: "Availability" | "Pricing") => {
+    if (tab === activeTab) return;
+    if (isDirty) {
+      setPendingTab(tab);
+      setShowUnsavedModal(true);
+    } else {
+      setActiveTab(tab);
     }
   };
 
@@ -321,11 +340,36 @@ export function AvailabilityEditor() {
       <header className="mt-3 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-[22px] font-semibold tracking-tight text-gray-900">
-            Availability
+            Availability &amp; pricing
           </h1>
           <p className="mt-0.5 text-[13px] text-gray-500">
             Set when people can book you, and what your calls cost.
           </p>
+
+          {/* Availability | Pricing Tabs (C41 / C42) */}
+          <div
+            role="tablist"
+            aria-label="Availability and pricing sections"
+            className="mt-4 inline-flex items-center gap-1 rounded-xl bg-gray-100 p-1"
+          >
+            {(["Availability", "Pricing"] as const).map((tab) => (
+              <button
+                key={tab}
+                role="tab"
+                type="button"
+                aria-selected={activeTab === tab}
+                onClick={() => handleSwitchTab(tab)}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer",
+                  activeTab === tab
+                    ? "bg-[#141416] text-white shadow-2xs"
+                    : "text-gray-600 hover:text-gray-900"
+                )}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -358,6 +402,62 @@ export function AvailabilityEditor() {
       </header>
 
       {/* Main 2-Column Grid */}
+      {activeTab === "Pricing" ? (
+        <section
+          aria-label="Call pricing settings"
+          className="mt-6 max-w-2xl rounded-2xl border border-gray-200 bg-white p-6 shadow-2xs space-y-5"
+        >
+          <div>
+            <h2 className="text-[15px] font-semibold text-gray-900">
+              1:1 Call Pricing
+            </h2>
+            <p className="mt-1 text-[12.5px] text-gray-500">
+              Set what fans pay for video and voice calls. Brand calls are
+              negotiated separately.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="rounded-xl border border-gray-200 p-4 space-y-2">
+              <p className="text-[13px] font-semibold text-gray-900">
+                Video call · 30 min
+              </p>
+              <div className="flex items-center rounded-lg border border-gray-200 px-3 h-10">
+                <span className="text-gray-500 mr-1.5 text-[13px]">₹</span>
+                <input
+                  type="number"
+                  aria-label="Video call price"
+                  value={videoPrice}
+                  onChange={(e) => {
+                    setVideoPrice(e.target.value);
+                    setIsDirty(true);
+                  }}
+                  className="w-full text-[13.5px] font-medium text-gray-900 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-gray-200 p-4 space-y-2">
+              <p className="text-[13px] font-semibold text-gray-900">
+                Voice call · 15 min
+              </p>
+              <div className="flex items-center rounded-lg border border-gray-200 px-3 h-10">
+                <span className="text-gray-500 mr-1.5 text-[13px]">₹</span>
+                <input
+                  type="number"
+                  aria-label="Voice call price"
+                  value={voicePrice}
+                  onChange={(e) => {
+                    setVoicePrice(e.target.value);
+                    setIsDirty(true);
+                  }}
+                  className="w-full text-[13.5px] font-medium text-gray-900 focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : (
       <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Weekly Hours */}
         <section
@@ -730,6 +830,7 @@ export function AvailabilityEditor() {
           </section>
         </aside>
       </div>
+      )}
 
       {/* Bottom-Right Floating Booking Link Pill */}
       <div className="fixed bottom-5 right-5 z-30 hidden sm:flex items-center gap-3 rounded-2xl border border-gray-200 bg-white px-3.5 py-2.5 shadow-lg">
@@ -883,12 +984,19 @@ export function AvailabilityEditor() {
         </div>
       </Modal>
 
-      {/* C41: Unsaved Changes Modal */}
+      {/* C41 / C42: Unsaved Changes Modal */}
       <Modal
         open={showUnsavedModal}
-        onClose={() => setShowUnsavedModal(false)}
+        onClose={() => {
+          setShowUnsavedModal(false);
+          setPendingTab(null);
+        }}
         title="Save changes to availability?"
-        subtitle="You changed your weekly hours. If you leave now, these changes won't be saved."
+        subtitle={
+          pendingTab
+            ? `You changed your ${activeTab.toLowerCase()}. Save before switching to ${pendingTab}?`
+            : "You changed your weekly hours. If you leave now, these changes won't be saved."
+        }
         hideCloseButton
         maxWidthClass="max-w-[380px]"
       >
@@ -897,8 +1005,14 @@ export function AvailabilityEditor() {
             <Button
               variant="outline"
               onClick={() => {
+                setIsDirty(false);
                 setShowUnsavedModal(false);
-                router.push("/bookings");
+                if (pendingTab) {
+                  setActiveTab(pendingTab);
+                  setPendingTab(null);
+                } else {
+                  router.push("/bookings");
+                }
               }}
             >
               Discard
@@ -908,15 +1022,24 @@ export function AvailabilityEditor() {
               onClick={() => {
                 setIsDirty(false);
                 setShowUnsavedModal(false);
-                router.push("/bookings");
+                if (pendingTab) {
+                  setActiveTab(pendingTab);
+                  setPendingTab(null);
+                  showToast("Availability saved · Your booked calls stay as they are");
+                } else {
+                  router.push("/bookings");
+                }
               }}
             >
-              Save and leave
+              {pendingTab ? "Save & switch" : "Save and leave"}
             </Button>
           </div>
           <button
             type="button"
-            onClick={() => setShowUnsavedModal(false)}
+            onClick={() => {
+              setShowUnsavedModal(false);
+              setPendingTab(null);
+            }}
             className="w-full py-1.5 text-center text-[12.5px] font-semibold text-gray-800 hover:underline cursor-pointer"
           >
             Keep editing

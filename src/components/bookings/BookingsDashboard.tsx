@@ -158,9 +158,11 @@ export function BookingsDashboard() {
   const [declineMessage, setDeclineMessage] = useState("");
   const [sendBookingLink, setSendBookingLink] = useState(true);
 
-  // Upcoming call window state (C1 / C48 / C50) & notification popup (C51)
+  // Upcoming call window state (C1 / C48 / C50) & notification popups (C51 / C51b)
+  const [audienceTab, setAudienceTab] = useState<"Fans" | "Brands">("Fans");
   const [callWindow, setCallWindow] = useState<CallWindowState>("standard");
   const [showPopupC51, setShowPopupC51] = useState(false);
+  const [showPopupC51b, setShowPopupC51b] = useState(false);
 
   // More menu (C49)
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -424,6 +426,65 @@ export function BookingsDashboard() {
         </div>
       )}
 
+      {/* C51b Floating Call Started Notification */}
+      {showPopupC51b && (
+        <div
+          role="alert"
+          className="fixed top-5 right-5 z-40 w-[330px] rounded-2xl border border-red-200 bg-white p-4 shadow-2xl animate-in fade-in slide-in-from-top-2"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <Avatar name="Kabir Singh" size="sm" />
+              <div>
+                <p className="text-[10px] font-semibold tracking-wider text-red-600 uppercase">
+                  • LIVE NOW · STARTED 2 MIN AGO
+                </p>
+                <p className="text-[13px] font-semibold text-gray-900">
+                  Kabir is waiting in the call
+                </p>
+                <p className="text-[11.5px] text-gray-500">
+                  Kabir Singh · Video · 30 min
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowPopupC51b(false)}
+              aria-label="Dismiss live call notification"
+              className="text-gray-400 hover:text-gray-700 cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <div className="mt-3.5 flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex-1"
+              onClick={() => setShowPopupC51b(false)}
+            >
+              Dismiss
+            </Button>
+            <Button
+              variant="danger"
+              size="sm"
+              className="flex-1"
+              onClick={() => {
+                setShowPopupC51b(false);
+                setCallWindow("live");
+                setToast({
+                  open: true,
+                  message: "Connected to live call with Kabir Singh",
+                });
+              }}
+            >
+              <Video className="h-3.5 w-3.5" />
+              Join now
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Top Header */}
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -442,10 +503,23 @@ export function BookingsDashboard() {
               Manage availability &amp; Pricing
             </Button>
           </Link>
+          <Button
+            variant="primary"
+            size="md"
+            onClick={() =>
+              setToast({
+                open: true,
+                message: "Brand call invite link copied to clipboard",
+              })
+            }
+          >
+            <Sparkles className="h-4 w-4" />
+            Schedule a brand call
+          </Button>
         </div>
       </header>
 
-      {/* Interactive Figma State Switcher (for testing C0/C1/C48/C50/C51) */}
+      {/* Interactive Figma State Switcher (for testing C0/C1/C48/C50/C51/C51b) */}
       <div className="mt-4 flex flex-wrap items-center gap-1.5 text-[11px]">
         <span className="text-gray-400 mr-1">Call window state:</span>
         {(
@@ -471,10 +545,23 @@ export function BookingsDashboard() {
         ))}
         <button
           type="button"
-          onClick={() => setShowPopupC51((prev) => !prev)}
+          onClick={() => {
+            setShowPopupC51b(false);
+            setShowPopupC51((prev) => !prev);
+          }}
           className="rounded-full bg-gray-100 px-2.5 py-1 font-medium text-gray-600 hover:bg-gray-200 cursor-pointer"
         >
           {showPopupC51 ? "Hide 10m popup" : "Trigger 10m popup"}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setShowPopupC51(false);
+            setShowPopupC51b((prev) => !prev);
+          }}
+          className="rounded-full bg-gray-100 px-2.5 py-1 font-medium text-gray-600 hover:bg-gray-200 cursor-pointer"
+        >
+          {showPopupC51b ? "Hide live popup" : "Trigger live popup"}
         </button>
         <button
           type="button"
@@ -521,7 +608,30 @@ export function BookingsDashboard() {
       <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column */}
         <div className="lg:col-span-8 space-y-6">
-          <div className="flex items-center justify-end">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div
+              role="tablist"
+              aria-label="Filter bookings by audience"
+              className="inline-flex items-center rounded-xl bg-gray-100 p-1"
+            >
+              {(["Brands", "Fans"] as const).map((tab) => (
+                <button
+                  key={tab}
+                  role="tab"
+                  type="button"
+                  aria-selected={audienceTab === tab}
+                  onClick={() => setAudienceTab(tab)}
+                  className={cn(
+                    "rounded-lg px-3.5 py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer",
+                    audienceTab === tab
+                      ? "bg-[#141416] text-white shadow-2xs"
+                      : "text-gray-600 hover:text-gray-900"
+                  )}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
             <button
               type="button"
               onClick={() =>
@@ -961,6 +1071,43 @@ export function BookingsDashboard() {
               View all
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
+          </div>
+
+          {/* Your Booking Link Card (C36) */}
+          <div className="rounded-2xl border border-gray-200 bg-white p-4">
+            <h3 className="text-[13.5px] font-semibold text-gray-900">
+              Your booking link
+            </h3>
+            <p className="mt-1 text-[11.5px] text-gray-500 leading-relaxed">
+              One link for everyone — bio, stories, emails, media kit. Fans and
+              brands book from the same hours and tell us who they are when
+              booking.
+            </p>
+            <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-[#f4f4f5] px-3 py-2">
+              <span className="truncate text-[12px] font-medium text-gray-800">
+                creator.link/aisha
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  navigator.clipboard?.writeText("https://creator.link/aisha");
+                  setToast({
+                    open: true,
+                    message: "Booking link copied to clipboard",
+                  });
+                }}
+              >
+                Copy
+              </Button>
+            </div>
+            <Link
+              href="/onboarding/website"
+              className="mt-2.5 inline-flex items-center gap-1 text-[11.5px] font-medium text-gray-600 hover:text-gray-900"
+            >
+              <ArrowUpRight className="h-3 w-3" />
+              Preview booking page
+            </Link>
           </div>
         </aside>
       </div>
